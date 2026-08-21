@@ -619,6 +619,10 @@ function nativeTTS(){
     window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) || null;
 }
 
+// tracks the in-flight utterance so it can be cut off from outside speak(),
+// e.g. when the message overlay is closed mid-speech
+let currentSpeechFinish=null;
+
 function speak(text,lang,rate,pitch,callback){
   duckAmbient(true);
   let settled=false;
@@ -629,9 +633,11 @@ function speak(text,lang,rate,pitch,callback){
     if(settled) return;
     settled=true;
     clearTimeout(guard);
+    if(currentSpeechFinish===finish) currentSpeechFinish=null;
     duckAmbient(false);
     if(callback) callback();
   }
+  currentSpeechFinish=finish;
   const tts=nativeTTS();
   if(tts){
     tts.stop().catch(()=>{});
@@ -659,6 +665,14 @@ function speak(text,lang,rate,pitch,callback){
 function speakAndShow(callback){
   showMessage();
   speak(arabicLines.join(' '),'ar',0.82,1.0,callback);
+}
+
+// cuts off whatever is currently speaking, e.g. when its overlay is closed
+function stopSpeaking(){
+  const tts=nativeTTS();
+  if(tts) tts.stop().catch(()=>{});
+  if(window.speechSynthesis) window.speechSynthesis.cancel();
+  if(currentSpeechFinish) currentSpeechFinish();
 }
 
 function speakEnglish(text,callback){
@@ -698,8 +712,7 @@ document.getElementById('btn-play').onclick=function(){
 };
 document.getElementById('msg-close-btn').onclick=function(){
   document.getElementById('msg-overlay').classList.remove('show');
-  window.speechSynthesis&&window.speechSynthesis.cancel();
-  duckAmbient(false);
+  stopSpeaking();
   setStatus('choose a path');
 };
 document.getElementById('btn-sig').addEventListener('mouseenter',function(){this.style.borderColor='rgba(244,184,208,0.6)';this.style.color='rgba(244,184,208,0.85)';});
