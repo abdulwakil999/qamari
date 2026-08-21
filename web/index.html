@@ -621,7 +621,17 @@ function nativeTTS(){
 
 function speak(text,lang,rate,pitch,callback){
   duckAmbient(true);
-  const finish=()=>{ duckAmbient(false); if(callback) callback(); };
+  let settled=false;
+  // a stalled native call (e.g. no TTS engine bound) must never leave the
+  // UI stuck waiting forever, so give every utterance a generous ceiling
+  const guard=setTimeout(finish, Math.min(90000, Math.max(8000, text.length*120)));
+  function finish(){
+    if(settled) return;
+    settled=true;
+    clearTimeout(guard);
+    duckAmbient(false);
+    if(callback) callback();
+  }
   const tts=nativeTTS();
   if(tts){
     tts.stop().catch(()=>{});
