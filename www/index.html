@@ -397,7 +397,7 @@ function initAudio(){
   audioCtx = new Ctx();
 
   ambientGain = audioCtx.createGain();
-  ambientGain.gain.value = 0.5;
+  ambientGain.gain.value = 0.22; // low-volume background bed
   ambientGain.connect(audioCtx.destination);
 
   dayGain = audioCtx.createGain();
@@ -478,11 +478,12 @@ function setAmbient(day){
   nightGain.gain.setTargetAtTime(day?0:0.9, now, 1.1);
 }
 
+// fully stops the ambient bed while any button's voice is speaking
 function duckAmbient(duck){
   if(!ambientGain||!audioCtx) return;
   const now=audioCtx.currentTime;
   ambientGain.gain.cancelScheduledValues(now);
-  ambientGain.gain.setTargetAtTime(duck?0.16:0.5, now, 0.6);
+  ambientGain.gain.setTargetAtTime(duck?0:0.22, now, 0.35);
 }
 
 ['pointerdown','keydown'].forEach(evt=>{
@@ -608,19 +609,33 @@ function showMessage(){
   });
 }
 
-function speakAndShow(callback){
-  const fullText=arabicLines.join(' ');
-  showMessage();
+// ── VOICE (every button's spoken audio funnels through here) ──
+// Packaged as an Android app, the WebView has no window.speechSynthesis, so
+// on-device we bridge to the native Android TTS engine via the Capacitor
+// text-to-speech plugin; in a regular browser we use the Web Speech API.
+// Either way, the ambient sound bed is fully stopped for the duration.
+function nativeTTS(){
+  return (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() &&
+    window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) || null;
+}
+
+function speak(text,lang,rate,pitch,callback){
   duckAmbient(true);
-  if(!window.speechSynthesis){ duckAmbient(false); if(callback) callback(); return; }
+  const finish=()=>{ duckAmbient(false); if(callback) callback(); };
+  const tts=nativeTTS();
+  if(tts){
+    tts.stop().catch(()=>{});
+    tts.speak({text,lang,rate,pitch,volume:1.0}).then(finish).catch(finish);
+    return;
+  }
+  if(!window.speechSynthesis){ finish(); return; }
   window.speechSynthesis.cancel();
   function doSpeak(voices){
-    const utter=new SpeechSynthesisUtterance(fullText);
-    const arVoice=voices.find(v=>v.lang.startsWith('ar'));
-    if(arVoice){ utter.voice=arVoice; utter.lang=arVoice.lang; } else { utter.lang='ar'; }
-    utter.rate=0.82; utter.pitch=1.0; utter.volume=1.0;
-    utter.onend=()=>{ duckAmbient(false); if(callback) callback(); };
-    utter.onerror=()=>{ duckAmbient(false); if(callback) callback(); };
+    const utter=new SpeechSynthesisUtterance(text);
+    const langVoice=voices.find(v=>v.lang.startsWith(lang.split('-')[0]));
+    if(langVoice){ utter.voice=langVoice; utter.lang=langVoice.lang; } else { utter.lang=lang; }
+    utter.rate=rate; utter.pitch=pitch; utter.volume=1.0;
+    utter.onend=finish; utter.onerror=finish;
     window.speechSynthesis.speak(utter);
   }
   const v=window.speechSynthesis.getVoices();
@@ -631,14 +646,13 @@ function speakAndShow(callback){
   }
 }
 
+function speakAndShow(callback){
+  showMessage();
+  speak(arabicLines.join(' '),'ar',0.82,1.0,callback);
+}
+
 function speakEnglish(text,callback){
-  if(!window.speechSynthesis){ if(callback) callback(); return; }
-  window.speechSynthesis.cancel();
-  const utter=new SpeechSynthesisUtterance(text);
-  utter.lang='en-US'; utter.rate=0.9; utter.pitch=1.05; utter.volume=1.0;
-  utter.onend=()=>{ if(callback) callback(); };
-  utter.onerror=()=>{ if(callback) callback(); };
-  window.speechSynthesis.speak(utter);
+  speak(text,'en-US',0.9,1.05,callback);
 }
 
 // ── NAME GATE — a qualification for entering the site at all ──
@@ -682,20 +696,7 @@ document.getElementById('btn-sig').addEventListener('mouseenter',function(){this
 document.getElementById('btn-sig').addEventListener('mouseleave',function(){this.style.borderColor='rgba(244,184,208,0.25)';this.style.color='rgba(244,184,208,0.45)';});
 document.getElementById('btn-sig').onclick=function(){
   // Use Arabic script for correct pronunciation: Ab-dul-wa-KEEL
-  if(!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  function say(voices){
-    const utter = new SpeechSynthesisUtterance('عبدالوَكِل');
-    const arVoice = voices.find(v=>v.lang.startsWith('ar'));
-    if(arVoice){ utter.voice=arVoice; utter.lang=arVoice.lang; } else { utter.lang='ar'; }
-    utter.rate=0.78; utter.pitch=1.0; utter.volume=1.0;
-    window.speechSynthesis.speak(utter);
-  }
-  const v=window.speechSynthesis.getVoices();
-  if(v.length){ say(v); } else {
-    window.speechSynthesis.onvoiceschanged=function(){ window.speechSynthesis.onvoiceschanged=null; say(window.speechSynthesis.getVoices()); };
-    setTimeout(()=>say(window.speechSynthesis.getVoices()),600);
-  }
+  speak('عبدالوَكِل','ar',0.78,1.0);
 };
 document.getElementById('btn-about').onclick=function(){
   setStatus('about…');
@@ -704,7 +705,14 @@ document.getElementById('btn-about').onclick=function(){
 document.getElementById('btn-close').onclick=function(){
   pointThenDo(()=>{
     const msg=playedPlay?"Make sure to find and understand the meaning in play.":"Make sure you clicked play first.";
-    speakEnglish(msg,()=>setTimeout(()=>window.close(),600));
+    speakEnglish(msg,()=>setTimeout(()=>{
+      if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() &&
+         window.Capacitor.Plugins && window.Capacitor.Plugins.App){
+        window.Capacitor.Plugins.App.exitApp();
+      } else {
+        window.close();
+      }
+    },600));
   });
 };
 </script>
