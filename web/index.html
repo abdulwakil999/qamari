@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Moon & Sun</title>
+<title>إلى قمري</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3CradialGradient%20id%3D'g'%20cx%3D'42%25'%20cy%3D'36%25'%20r%3D'75%25'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%232a1845'%2F%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%230a0f24'%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D'32'%20cy%3D'32'%20r%3D'29'%20fill%3D'url(%23g)'%20stroke%3D'%23f4b8d0'%20stroke-width%3D'2'%2F%3E%3Ccircle%20cx%3D'32'%20cy%3D'32'%20r%3D'24.5'%20fill%3D'none'%20stroke%3D'%23f5d97e'%20stroke-width%3D'1'%20opacity%3D'0.45'%2F%3E%3Ctext%20x%3D'32'%20y%3D'43'%20font-size%3D'30'%20text-anchor%3D'middle'%3E%F0%9F%8C%99%3C%2Ftext%3E%3C%2Fsvg%3E"/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -66,6 +67,7 @@ html,body{width:100%;height:100%;font-family:'Jost',sans-serif;color:#f8f0ff;ove
 .title-night p{color:rgba(244,184,208,0.4)}
 .title-day h1{color:rgba(60,40,10,0.88);text-shadow:0 0 20px rgba(255,200,80,0.3)}
 .title-day p{color:rgba(120,80,20,0.6)}
+.page-title h1[dir="rtl"]{font-style:normal;letter-spacing:0.02em}
 
 /* STATUS */
 #status{position:fixed;top:98px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:0.22em;
@@ -111,30 +113,51 @@ html,body{width:100%;height:100%;font-family:'Jost',sans-serif;color:#f8f0ff;ove
 .particle{position:fixed;border-radius:50%;pointer-events:none;z-index:1;animation:floatUp linear infinite;opacity:0}
 @keyframes floatUp{0%{transform:translateY(0);opacity:0}10%{opacity:0.65}90%{opacity:0.1}100%{transform:translateY(-55vh);opacity:0}}
 
-/* MESSAGE OVERLAY */
-#msg-overlay{display:none;position:fixed;inset:0;z-index:200;
+/* OVERLAYS (message + name-gate) */
+.overlay{display:none;position:fixed;inset:0;z-index:200;
   flex-direction:column;align-items:center;justify-content:center;padding:40px 32px;
   transition:background 3s ease}
-#msg-overlay.show{display:flex}
-#msg-overlay.msg-night{background:rgba(6,11,26,0.97)}
-#msg-overlay.msg-day{background:rgba(223,243,252,0.97)}
+.overlay.show{display:flex}
+.overlay.theme-night{background:rgba(6,11,26,0.97)}
+.overlay.theme-day{background:rgba(223,243,252,0.97)}
 #msg-text{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,3vw,1.6rem);font-weight:300;line-height:2.1;
   text-align:center;direction:rtl;
   max-width:600px;animation:fadeInText 1.2s ease forwards;
   transition:color 3s ease,text-shadow 3s ease}
-#msg-overlay.msg-night #msg-text{color:#f8f0ff;text-shadow:0 0 30px rgba(244,184,208,0.4)}
-#msg-overlay.msg-day #msg-text{color:#2a1c05;text-shadow:0 0 20px rgba(255,200,80,0.35)}
+.overlay.theme-night #msg-text{color:#f8f0ff;text-shadow:0 0 30px rgba(244,184,208,0.4)}
+.overlay.theme-day #msg-text{color:#2a1c05;text-shadow:0 0 20px rgba(255,200,80,0.35)}
 @keyframes fadeInText{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-#msg-close-btn{margin-top:36px;font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:0.2em;
+#msg-close-btn,#gate-submit{margin-top:36px;font-family:'Cormorant Garamond',serif;font-size:14px;letter-spacing:0.2em;
   text-transform:uppercase;padding:11px 28px;border-radius:100px;
   background:transparent;cursor:pointer;transition:all 0.2s,border-color 3s ease,color 3s ease}
-#msg-overlay.msg-night #msg-close-btn{border:1px solid rgba(244,184,208,0.4);color:rgba(244,184,208,0.7)}
-#msg-overlay.msg-night #msg-close-btn:hover{border-color:#f4b8d0;color:#f4b8d0}
-#msg-overlay.msg-day #msg-close-btn{border:1px solid rgba(120,80,20,0.4);color:rgba(120,80,20,0.75)}
-#msg-overlay.msg-day #msg-close-btn:hover{border-color:#805800;color:#805800}
+.overlay.theme-night #msg-close-btn,.overlay.theme-night #gate-submit{border:1px solid rgba(244,184,208,0.4);color:rgba(244,184,208,0.7)}
+.overlay.theme-night #msg-close-btn:hover,.overlay.theme-night #gate-submit:hover{border-color:#f4b8d0;color:#f4b8d0}
+.overlay.theme-day #msg-close-btn,.overlay.theme-day #gate-submit{border:1px solid rgba(120,80,20,0.4);color:rgba(120,80,20,0.75)}
+.overlay.theme-day #msg-close-btn:hover,.overlay.theme-day #gate-submit:hover{border-color:#805800;color:#805800}
 .word{display:inline;transition:color 0.3s,text-shadow 0.3s}
-#msg-overlay.msg-night .word.lit{color:#ffd700;text-shadow:0 0 18px rgba(255,215,0,0.7)}
-#msg-overlay.msg-day .word.lit{color:#b8860b;text-shadow:0 0 18px rgba(184,134,11,0.55)}
+.overlay.theme-night .word.lit{color:#ffd700;text-shadow:0 0 18px rgba(255,215,0,0.7)}
+.overlay.theme-day .word.lit{color:#b8860b;text-shadow:0 0 18px rgba(184,134,11,0.55)}
+
+/* NAME-GATE OVERLAY */
+#gate-question{font-family:'Cormorant Garamond',serif;font-size:clamp(1.3rem,4vw,2rem);font-weight:400;
+  direction:rtl;text-align:center;max-width:520px;line-height:1.9;
+  transition:color 3s ease,text-shadow 3s ease}
+.overlay.theme-night #gate-question{color:#f8f0ff;text-shadow:0 0 30px rgba(244,184,208,0.4)}
+.overlay.theme-day #gate-question{color:#2a1c05;text-shadow:0 0 20px rgba(255,200,80,0.35)}
+#gate-input{margin-top:30px;width:min(280px,80vw);text-align:center;font-family:'Jost',sans-serif;
+  font-size:16px;letter-spacing:0.06em;padding:12px 20px;border-radius:100px;outline:none;
+  background:transparent;transition:border-color 0.2s,background 3s ease,color 3s ease,border-color 3s ease}
+.overlay.theme-night #gate-input{border:1px solid rgba(244,184,208,0.35);color:#f8f0ff}
+.overlay.theme-night #gate-input::placeholder{color:rgba(248,240,255,0.35)}
+.overlay.theme-night #gate-input:focus{border-color:#f4b8d0}
+.overlay.theme-day #gate-input{border:1px solid rgba(120,80,20,0.35);color:#2a1c05}
+.overlay.theme-day #gate-input::placeholder{color:rgba(42,28,5,0.4)}
+.overlay.theme-day #gate-input:focus{border-color:#805800}
+#gate-input.shake{animation:shakeX 0.5s}
+@keyframes shakeX{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+#gate-feedback{margin-top:14px;min-height:16px;font-size:12px;letter-spacing:0.08em;transition:color 3s ease}
+.overlay.theme-night #gate-feedback{color:#f4a3a3}
+.overlay.theme-day #gate-feedback{color:#b03030}
 </style>
 </head>
 <body>
@@ -155,13 +178,20 @@ html,body{width:100%;height:100%;font-family:'Jost',sans-serif;color:#f8f0ff;ove
 <div class="sun-rays" id="sunRays"></div>
 
 <div class="page-title title-night" id="pageTitle">
-  <h1>Moon &amp; Sun</h1>
+  <h1 dir="rtl">إلى قمري</h1>
   <p>from the west &mdash; to the north</p>
 </div>
 
 <div id="status" class="status-night">choose a path</div>
 
-<div id="msg-overlay" class="msg-night">
+<div id="gate-overlay" class="overlay theme-night show">
+  <div id="gate-question">مَا اسْمُكِ بِالعَرَبِيَّةِ؟</div>
+  <input id="gate-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type your answer"/>
+  <button id="gate-submit">Answer</button>
+  <div id="gate-feedback"></div>
+</div>
+
+<div id="msg-overlay" class="overlay theme-night">
   <div id="msg-text"></div>
   <button id="msg-close-btn">✕ &nbsp; Close</button>
 </div>
@@ -475,7 +505,7 @@ const statusEl = document.getElementById('status');
 const btnPanel = document.getElementById('btnPanel');
 const btns     = document.querySelectorAll('.btn');
 const figShadow= document.getElementById('figShadow');
-const msgOverlay=document.getElementById('msg-overlay');
+const overlays = document.querySelectorAll('.overlay');
 
 function toDay(){
   isDay = true;
@@ -491,7 +521,7 @@ function toDay(){
   btnPanel.className = 'btn-panel panel-day';
   btns.forEach(b => b.classList.add('btn-day'));
   figShadow.style.fill='rgba(150,120,80,0.5)';
-  msgOverlay.classList.remove('msg-night'); msgOverlay.classList.add('msg-day');
+  overlays.forEach(o=>{ o.classList.remove('theme-night'); o.classList.add('theme-day'); });
   setAmbient(true);
 }
 
@@ -509,7 +539,7 @@ function toNight(){
   btnPanel.className = 'btn-panel panel-night';
   btns.forEach(b => b.classList.remove('btn-day'));
   figShadow.style.fill='rgba(6,5,18,0.9)';
-  msgOverlay.classList.remove('msg-day'); msgOverlay.classList.add('msg-night');
+  overlays.forEach(o=>{ o.classList.remove('theme-day'); o.classList.add('theme-night'); });
   setAmbient(false);
 }
 
@@ -610,6 +640,30 @@ function speakEnglish(text,callback){
   utter.onerror=()=>{ if(callback) callback(); };
   window.speechSynthesis.speak(utter);
 }
+
+// ── NAME GATE — a qualification for entering the site at all ──
+const CORRECT_NAME='habiba';
+const gateOverlay=document.getElementById('gate-overlay');
+const gateInput=document.getElementById('gate-input');
+const gateFeedback=document.getElementById('gate-feedback');
+
+setTimeout(()=>gateInput.focus(),400);
+
+function checkGateAnswer(){
+  const val=gateInput.value.trim().toLowerCase();
+  if(val===CORRECT_NAME){
+    gateFeedback.textContent='';
+    gateOverlay.classList.remove('show');
+  } else {
+    gateFeedback.textContent='Alas, the answer is wrong.';
+    gateInput.classList.remove('shake');
+    void gateInput.offsetWidth;
+    gateInput.classList.add('shake');
+  }
+}
+
+document.getElementById('gate-submit').onclick=checkGateAnswer;
+gateInput.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); checkGateAnswer(); } });
 
 // ── BUTTONS ──
 document.getElementById('btn-play').onclick=function(){

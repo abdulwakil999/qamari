@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Moon &amp; Sun</string>
-    <string name="title_activity_main">Moon &amp; Sun</string>
+    <string name="app_name">إلى قمري</string>
+    <string name="title_activity_main">إلى قمري</string>
     <string name="package_name">com.abdulwakil.moonandsun</string>
     <string name="custom_url_scheme">com.abdulwakil.moonandsun</string>
 </resources>
