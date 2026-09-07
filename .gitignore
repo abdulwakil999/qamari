@@ -8,3 +8,8 @@ android/*.iml
 android/.idea/
 *.apk
 *.log
+
+# release/ deliberately keeps its APK, AAB, keystore, and HTML snapshot
+!/release/*.apk
+!/release/*.aab
+!/release/*.keystore
