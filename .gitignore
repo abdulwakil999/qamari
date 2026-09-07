@@ -9,7 +9,5 @@ android/.idea/
 *.apk
 *.log
 
-# release/ deliberately keeps its APK, AAB, keystore, and HTML snapshot
-!/release/*.apk
-!/release/*.aab
-!/release/*.keystore
+# release/ deliberately keeps a zip bundling the APK, AAB, keystore, and HTML
+!/release/*.zip

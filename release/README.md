@@ -1,12 +1,13 @@
 # Release artifacts
 
-This folder holds a built snapshot of the app, kept in the repo for convenience:
+`MoonAndSun-release.zip` bundles a built snapshot of the app, kept in the
+repo for convenience:
 
 - `MoonAndSun.apk` — installable release-signed APK (sideload directly).
 - `MoonAndSun.aab` — Android App Bundle (the format Play Console expects).
-- `MoonAndSun.keystore` → `moonandsun-debug.keystore` — the signing key used for
-  both of the above.
+- `moonandsun-debug.keystore` — the signing key used for both of the above.
 - `index.html` — the standalone web page, same content baked into the app.
+- `README.md` — this file, included for anyone who only has the zip.
 
 ## Signing
 
@@ -26,13 +27,15 @@ its password out of version control.
 
 ## Rebuilding
 
+The release signing config in `android/app/build.gradle` expects the
+keystore unzipped at `release/moonandsun-debug.keystore`:
+
 ```bash
+unzip release/MoonAndSun-release.zip moonandsun-debug.keystore -d release/
+
 npm install
 npx cap sync android
 cd android
 ./gradlew assembleRelease bundleRelease
 # outputs land in android/app/build/outputs/apk/release/ and .../bundle/release/
 ```
-
-The signing config lives in `android/app/build.gradle` and points at
-`../../release/moonandsun-debug.keystore`.
