@@ -1,5 +1,16 @@
 apply plugin: 'com.android.application'
 
+// Release signing reads from android/keystore.properties, which is
+// gitignored (it holds the real upload-key password) — copy
+// keystore.properties.example to keystore.properties and fill it in.
+// Falls back to no signing override (debug build) if that file is absent.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+def hasKeystoreProps = keystorePropsFile.exists()
+if (hasKeystoreProps) {
+    keystoreProps.load(new FileInputStream(keystorePropsFile))
+}
+
 android {
     namespace "com.abdulwakil.moonandsun"
     compileSdk rootProject.ext.compileSdkVersion
@@ -16,19 +27,23 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
-    signingConfigs {
-        release {
-            storeFile file('../../release/moonandsun-debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
+    if (hasKeystoreProps) {
+        signingConfigs {
+            release {
+                storeFile rootProject.file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
         }
     }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (hasKeystoreProps) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
